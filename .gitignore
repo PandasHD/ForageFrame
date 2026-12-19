@@ -1,0 +1,9 @@
+build/
+*.dll
+*.exe
+*.dmp
+*.log
+*.csv
+data.win
+ForagerFix_backup/
+ForagerFix_install.txt
