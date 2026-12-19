@@ -10,6 +10,8 @@
 #include "../core/core.h"
 #include <atomic>
 #include <cstdio>
+#include <cstring>
+#include <cstdint>
 #include <string>
 #include <vector>
 #include <algorithm>
@@ -122,8 +124,107 @@ void PrePresent(IDXGISwapChain*, UINT& syncInterval, UINT&) {
 
 bool SkipFrame(IDXGISwapChain*) { return g_maxFps.load() == 30 && (g_step & 1); }
 
+// --- Licznik FPS gry (opcja "Pokaz FPS") ---
+// Gra rysuje wbudowana zmienna GML "fps" = kroki logiki na sekunde, czyli zawsze 60,
+// takze gdy na ekran trafia co druga klatka. Podmieniamy tylko jej getter: przy limicie 30
+// zwraca zmierzona liczbe klatek naprawde pokazanych w ostatniej sekundzie. Zmienna "fps"
+// czyta w Foragerze wylacznie rysowanie licznika (logika uzywa room_speed), wiec tempo gry
+// sie nie zmienia. Kod gry zmieniamy tylko w pamieci procesu, plikow gry nie ruszamy.
+std::atomic<int> g_shownFps{0};         // pokazane klatki w ostatnim pelnym oknie ~1 s
+std::atomic<long long> g_shownAt{0};    // kiedy policzono g_shownFps (QPC)
+long long g_shownWinStart = 0;          // tylko watek renderujacy
+unsigned g_shownInWin = 0;
+const int* g_gameFps = nullptr;         // licznik runtime'u czytany przez oryginalny getter
+
+void CountShown(long long now) {
+  if (!g_shownWinStart || now - g_shownWinStart > g_freq.QuadPart * 3) {
+    g_shownWinStart = now;  // start albo dluga przerwa (ladowanie)
+    g_shownInWin = 0;
+    return;
+  }
+  ++g_shownInWin;
+  long long d = now - g_shownWinStart;
+  if (d >= g_freq.QuadPart) {
+    g_shownFps = (int)(g_shownInWin * (double)g_freq.QuadPart / d + 0.5);
+    g_shownAt = now;
+    g_shownWinStart = now;
+    g_shownInWin = 0;
+  }
+}
+
+#pragma pack(push, 4)
+struct GmRValue { double real; int flags; int kind; };
+#pragma pack(pop)
+
+// Ta sama konwencja co oryginalny getter runtime'u: bool f(instancja, indeks, RValue* wynik).
+bool __cdecl FpsGetter(void*, int, GmRValue* out) {
+  int v = g_gameFps ? *g_gameFps : 60;
+  if (g_maxFps.load() == 30) {
+    long long at = g_shownAt.load();
+    if (at && Now() - at < g_freq.QuadPart * 2) v = g_shownFps.load();
+  }
+  out->kind = 0;  // real
+  out->real = (double)v;
+  return true;
+}
+
+// Szuka napisu "name" (poprzedzonego zerem) w obrazie Forager.exe.
+const uint8_t* FindCStr(const uint8_t* base, size_t size, const char* name) {
+  size_t n = strlen(name) + 1;
+  for (const uint8_t* q = base + 1; q + n <= base + size; ++q)
+    if (q[0] == (uint8_t)name[0] && q[-1] == 0 && memcmp(q, name, n) == 0) return q;
+  return nullptr;
+}
+
+void HookFpsCounter() {
+  auto base = (const uint8_t*)GetModuleHandleW(nullptr);
+  auto nt = (const IMAGE_NT_HEADERS*)(base + ((const IMAGE_DOS_HEADER*)base)->e_lfanew);
+  size_t size = nt->OptionalHeader.SizeOfImage;
+  const uint8_t* text = nullptr;
+  size_t textSize = 0;
+  auto sec = IMAGE_FIRST_SECTION(nt);
+  for (int i = 0; i < nt->FileHeader.NumberOfSections; i++)
+    if (memcmp(sec[i].Name, ".text", 5) == 0) { text = base + sec[i].VirtualAddress; textSize = sec[i].Misc.VirtualSize; }
+  // Rejestracja zmiennej: push 0; push 0; push <getter>; push "fps"; call ...
+  // Napis "fps" moze wystepowac kilka razy - sprawdzamy kazde wystapienie.
+  uint8_t* getter = nullptr;
+  for (const uint8_t* name = text ? FindCStr(base, size, "fps") : nullptr; name && !getter;
+       name = FindCStr(name + 1, size - (name + 1 - base), "fps")) {
+    uint32_t s = (uint32_t)(uintptr_t)name;
+    for (const uint8_t* q = text + 5; q + 5 <= text + textSize; ++q) {
+      if (q[0] == 0x68 && q[-5] == 0x68 && memcmp(q + 1, &s, 4) == 0) {
+        uint32_t f;
+        memcpy(&f, q - 4, 4);
+        if (f >= (uint32_t)(uintptr_t)text && f < (uint32_t)(uintptr_t)(text + textSize)) { getter = (uint8_t*)(uintptr_t)f; break; }
+      }
+    }
+  }
+  // Oczekiwany getter: mov eax,[esp+0C]; mov dword [eax+0C],0; movd xmm0,[licznik]; ...
+  static const uint8_t kSig[] = {0x8B, 0x44, 0x24, 0x0C, 0xC7, 0x40, 0x0C, 0, 0, 0, 0, 0x66, 0x0F, 0x6E, 0x05};
+  if (!getter || memcmp(getter, kSig, sizeof kSig) != 0) {
+    ff::Log("[FPS] licznik FPS gry: nie znaleziono gettera zmiennej fps - licznik zostaje bez zmian");
+    return;
+  }
+  uint32_t cnt;
+  memcpy(&cnt, getter + sizeof kSig, 4);
+  g_gameFps = (const int*)(uintptr_t)cnt;
+  uint8_t jmp[5] = {0xE9};
+  int32_t rel = (int32_t)((uintptr_t)&FpsGetter - ((uintptr_t)getter + 5));
+  memcpy(jmp + 1, &rel, 4);
+  DWORD old;
+  if (!VirtualProtect(getter, 5, PAGE_EXECUTE_READWRITE, &old)) {
+    ff::Log("[FPS] licznik FPS gry: VirtualProtect nieudany (%lu)", GetLastError());
+    return;
+  }
+  memcpy(getter, jmp, 5);
+  VirtualProtect(getter, 5, old, &old);
+  FlushInstructionCache(GetCurrentProcess(), getter, 5);
+  ff::Log("[FPS] licznik FPS gry: przy limicie 30 pokazuje klatki na ekranie (getter 0x%08X)", (unsigned)(uintptr_t)getter);
+}
+
 void PostPresent(IDXGISwapChain*) {
   long long now = Now();
+  CountShown(now);
   if (!g_logFrames) {
     if (!g_csvBuf.empty()) FlushCsv();
     g_lastShown = 0;
@@ -228,5 +329,6 @@ void Fps_Init() {
   ff::AddConfigChanged(ReadConfig);
   ff::AddTick(Tick);
   ff::AddMenuOption({"fps", "fpsLimit", 2, MenuValueText, MenuGet, MenuSet});
+  HookFpsCounter();
   if (HANDLE t = CreateThread(nullptr, 0, KbdThread, nullptr, 0, nullptr)) CloseHandle(t);
 }
