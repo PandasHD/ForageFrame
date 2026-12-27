@@ -1,3 +1,4 @@
+// Author: Pandas
 // ForagerFix - tlumaczenia napisow moda w menu gry i rozpoznanie jezyka gry.
 // Kazdy znak ponizej wystepuje juz w pliku local\<jezyk>.json gry (czcionki gry
 // zawieraja tylko uzyte glify) - sprawdza to test\check_glyphs.ps1.

@@ -1,3 +1,4 @@
+# Author: Pandas
 # Shared helpers (dot-sourced by install.ps1, uninstall.ps1 and the tests).
 
 # Forager folder from the Steam libraries (registry + libraryfolders.vdf), or $null.

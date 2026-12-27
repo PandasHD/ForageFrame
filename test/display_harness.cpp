@@ -1,3 +1,4 @@
+// Author: Pandas
 // Test modulu Display bez gry: program o nazwie Forager.exe z oknem klasy
 // YYGameMakerYY i swapchainem D3D11, ktory przelacza pelny ekran tak jak gra
 // (SetFullscreenState i styl okna) i sprawdza, czy modul daje borderless.

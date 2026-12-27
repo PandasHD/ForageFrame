@@ -1,3 +1,4 @@
+// Author: Pandas
 // Test tlumaczen (bez gry): wypisuje napisy moda dla kazdego jezyka (UTF-8, tabulatory)
 // oraz jezyk odczytany z %LOCALAPPDATA%\Forager\config.txt. Uzywa go check_glyphs.ps1.
 #include "../src/core/core.h"

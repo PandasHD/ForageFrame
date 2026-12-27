@@ -1,3 +1,4 @@
+# Author: Pandas
 # Test limitera bez gry: buduje harness (udajacy Forager.exe, D3D11 + vsync) i mierzy
 # czasy klatek bez moda oraz z modem dla MaxFPS=60 i 30.
 # "harness" = jak czesto gra wola Present (tempo logiki), "mod" = ostatnie podsumowanie

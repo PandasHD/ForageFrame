@@ -1,3 +1,4 @@
+; Author: Pandas
 LIBRARY winmm.dll
 EXPORTS
   ff_noname_2=ff_stub_0 @2 NONAME

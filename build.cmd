@@ -1,4 +1,5 @@
 @echo off
+rem Author: Pandas
 rem Builds build\winmm.dll (32-bit) with llvm-mingw (https://github.com/mstorsjo/llvm-mingw).
 rem Set LLVM_MINGW to the llvm-mingw folder, or put its bin folder on PATH.
 setlocal

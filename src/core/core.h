@@ -1,3 +1,4 @@
+// Author: Pandas
 // ForagerFix - wspolny rdzen (loader). Jedna DLL: winmm.dll (proxy) w folderze gry.
 // Moduly (FPS, Display) korzystaja tylko z tego API.
 #pragma once

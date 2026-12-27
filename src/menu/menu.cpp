@@ -1,3 +1,4 @@
+// Author: Pandas
 // Modul menu: opcje ForagerFix w menu ustawien gry (objConfigMenu).
 // WLASCICIEL: Programista 2.
 //

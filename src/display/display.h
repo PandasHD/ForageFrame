@@ -1,3 +1,4 @@
+// Author: Pandas
 // Modul [Display] - API dla innych modulow (menu ustawien gry).
 // WLASCICIEL: Programista 2.
 #pragma once

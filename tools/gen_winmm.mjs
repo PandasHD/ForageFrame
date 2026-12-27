@@ -1,3 +1,4 @@
+// Author: Pandas
 // Generuje stuby proxy winmm.dll (x86) z listy eksportów systemowej winmm.dll.
 // Lista: tools/winmm_exports.txt ("ordinal nazwa", "-" = bez nazwy), z:
 //   llvm-objdump -p C:\Windows\SysWOW64\winmm.dll
@@ -10,7 +11,8 @@ const rows = readFileSync(new URL('./winmm_exports.txt', import.meta.url), 'utf8
     return { ord: Number(ord), name: name === '-' ? null : name };
   });
 
-let c = `// PLIK GENEROWANY przez tools/gen_winmm.mjs - nie edytuj recznie.
+let c = `// Author: Pandas
+// PLIK GENEROWANY przez tools/gen_winmm.mjs - nie edytuj recznie.
 #include <windows.h>
 extern "C" {
 FARPROC ff_winmm_ptrs[${rows.length}];
@@ -32,7 +34,7 @@ void ff_winmm_resolve(HMODULE real) {
 `;
 writeFileSync(new URL('../src/core/winmm_stubs.cpp', import.meta.url), c);
 
-let def = 'LIBRARY winmm.dll\nEXPORTS\n';
+let def = '; Author: Pandas\nLIBRARY winmm.dll\nEXPORTS\n';
 rows.forEach((r, i) => {
   def += r.name ? `  ${r.name}=ff_stub_${i} @${r.ord}\n` : `  ff_noname_${r.ord}=ff_stub_${i} @${r.ord} NONAME\n`;
 });

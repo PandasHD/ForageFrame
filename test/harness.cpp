@@ -1,3 +1,4 @@
+// Author: Pandas
 // Test bez gry: program o nazwie Forager.exe (D3D11, Present z vsync=1), ktory statycznie
 // importuje winmm.dll -> laduje sie proxy ForagerFix z tego samego folderu.
 // Mierzy odstepy miedzy Present i wypisuje: sr. FPS, min/max/p99 czasu klatki.

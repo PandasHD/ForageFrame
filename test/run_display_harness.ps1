@@ -1,3 +1,4 @@
+# Author: Pandas
 # Test modulu Display bez gry. Uzycie:
 #   powershell -ExecutionPolicy Bypass -File test\run_display_harness.ps1 [-Dll <sciezka winmm.dll>]
 param([string]$Dll = (Join-Path (Split-Path $PSScriptRoot -Parent) 'build\winmm.dll'))

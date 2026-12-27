@@ -1,3 +1,4 @@
+// Author: Pandas
 // PLIK GENEROWANY przez tools/gen_winmm.mjs - nie edytuj recznie.
 #include <windows.h>
 extern "C" {

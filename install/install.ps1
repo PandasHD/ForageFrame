@@ -1,3 +1,4 @@
+# Author: Pandas
 # ForagerFix installer. Adds only two files to the game folder: winmm.dll and ForagerFix.ini.
 # Does not change data.win, Forager.exe, language files, the Polish translation, the co-op
 # mod (version.dll) or saves. If files with these names already exist, they are first copied

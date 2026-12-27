@@ -1,3 +1,4 @@
+// Author: Pandas
 // Modul [Display] - tryb ekranu (borderless / okno / pelny ekran).
 // WLASCICIEL: Programista 2. Korzysta tylko z API rdzenia (src/core/core.h).
 //

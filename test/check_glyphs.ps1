@@ -1,3 +1,4 @@
+# Author: Pandas
 # Test tlumaczen moda: buduje test\lang_test.exe, sprawdza, ze kazdy jezyk gry z local\
 # ma tlumaczenie i ze kazdy znak napisu wystepuje juz w pliku jezyka gry (czcionki gry
 # maja tylko uzyte glify - nowy znak bylby niewidoczny). Kod wyjscia 0 = OK.

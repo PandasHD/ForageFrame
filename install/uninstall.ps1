@@ -1,3 +1,4 @@
+# Author: Pandas
 # ForagerFix uninstaller. Removes the mod's winmm.dll (only if it is ours), moves ForagerFix.ini
 # and the logs to ForagerFix_backup\<date>_uninstall\ and puts back a foreign winmm.dll if the
 # installer found one. Does not touch any other game file.

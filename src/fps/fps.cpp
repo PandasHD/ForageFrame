@@ -1,3 +1,4 @@
+// Author: Pandas
 // Modul [FPS]: rowne tempo klatek na kazdym monitorze + tryb 30 kl./s bez zwalniania gry.
 //
 // Logika Foragera to 1 krok na klatke przy 60 krokach/s, wiec:
