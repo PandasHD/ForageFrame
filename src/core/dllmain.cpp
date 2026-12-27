@@ -1,4 +1,5 @@
 // Rdzen ForagerFix: proxy winmm.dll + watek roboczy + ini + log + hak Present.
+// Autor: Pandas
 #include "core.h"
 #include <d3d11.h>
 #include <cstdarg>
