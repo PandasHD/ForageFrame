@@ -1,6 +1,5 @@
 // Author: Pandas
 // Dostep do runtime'u GameMakera (YYC, x86) z kodu natywnego.
-// WLASCICIEL: Programista 2.
 //
 // Jak to dziala:
 // - Wbudowane funkcje GML runtime rejestruje przy starcie kodem

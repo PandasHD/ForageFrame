@@ -1,6 +1,6 @@
 // Author: Pandas
 // Modul [Display] - tryb ekranu (borderless / okno / pelny ekran).
-// WLASCICIEL: Programista 2. Korzysta tylko z API rdzenia (src/core/core.h).
+// Korzysta tylko z API rdzenia (src/core/core.h).
 //
 // [Display] Mode= w ForagerFix.ini:
 //   borderless - opcja gry "Pelny ekran" daje okno bez ramki na caly monitor:

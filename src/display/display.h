@@ -1,6 +1,5 @@
 // Author: Pandas
 // Modul [Display] - API dla innych modulow (menu ustawien gry).
-// WLASCICIEL: Programista 2.
 #pragma once
 
 // Tryb z [Display] Mode: 0 fullscreen, 1 borderless, 2 windowed.

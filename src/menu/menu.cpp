@@ -1,6 +1,5 @@
 // Author: Pandas
 // Modul menu: opcje ForagerFix w menu ustawien gry (objConfigMenu).
-// WLASCICIEL: Programista 2.
 //
 // Bez zmian w plikach gry: haki w pamieci na zdarzenia objConfigMenu (Create, Step,
 // Draw GUI), skrypty gml_Script_Localize i gml_Script_HandleArrow oraz wpis
